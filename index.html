@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Favourite Movies List Manager &ndash; Year 10 Build Task</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* ── hidden radio inputs ── */
+input[type="radio"]{ position:absolute; opacity:0; width:0; height:0; pointer-events:none; }
+
+/* ── MCQ option labels ── */
+label.opt{
+  display:block; font-family:'Lato',sans-serif; font-size:14pt;
+  padding:11px 18px; border:2px solid #d0d0d0; border-radius:6px;
+  background:#ffffff; color:#333333; cursor:pointer; margin-bottom:10px;
+  line-height:1.4; user-select:none; -webkit-user-select:none;
+}
+label.opt:hover{ background:#e3f2fd; border-color:#007BA6; }
+
+/* ── word-chip / fill-in-the-gap labels ── */
+label.word-chip{
+  display:inline-block; font-family:'Courier New',Courier,monospace;
+  font-size:13pt; font-weight:700; padding:8px 18px; border:2px solid #d0d0d0;
+  border-radius:6px; background:#ffffff; color:#333333; cursor:pointer;
+  margin:4px 6px 4px 0; line-height:1.4; user-select:none; -webkit-user-select:none;
+}
+label.word-chip:hover{ background:#e3f2fd; border-color:#007BA6; }
+
+/* ── feedback boxes ── */
+.fb{ display:none; font-family:'Lato',sans-serif; font-size:14pt; line-height:1.65;
+     padding:14px 18px; border-radius:6px; margin-top:14px; }
+.fb-ok { background:#e8f5e9; color:#1b5e20; border:1px solid #81c784; }
+.fb-bad{ background:#ffebee; color:#7f0000; border:1px solid #ef9a9a; }
+.reveal-correct{ display:none; }
+
+/* ── pseudocode / code blocks ── */
+.code-block{ background:#1e1e2e; border-radius:6px; padding:16px 22px; overflow-x:auto; margin:12px 0; }
+.code-block code{ font-family:'Courier New',Courier,monospace; font-size:12pt; line-height:1.9; color:#cdd6f4; white-space:pre; display:block; }
+.kw{ color:#cba6f7; } .cm{ color:#6c7086; font-style:italic; } .fn{ color:#89b4fa; }
+.st{ color:#a6e3a1; } .nu{ color:#fab387; } .op{ color:#89dceb; } .bi{ color:#f38ba8; }
+
+/* ── code-gap spans ── */
+.gap-box{ background:#3d3d5c; padding:1px 10px; border-radius:4px; color:#fab387; font-weight:700; }
+
+/* ── Q1 MCQ ════ */
+#q1_a:checked~.qbox1 label.opt,#q1_b:checked~.qbox1 label.opt,#q1_c:checked~.qbox1 label.opt,#q1_d:checked~.qbox1 label.opt{ pointer-events:none; cursor:default; }
+#q1_c:checked~.qbox1 label[for="q1_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q1_c:checked~.qbox1 .fb1-ok{ display:block; }
+#q1_a:checked~.qbox1 label[for="q1_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q1_a:checked~.qbox1 label[for="q1_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q1_a:checked~.qbox1 .fb1-bad{ display:block; }
+#q1_b:checked~.qbox1 label[for="q1_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q1_b:checked~.qbox1 label[for="q1_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q1_b:checked~.qbox1 .fb1-bad2{ display:block; }
+#q1_d:checked~.qbox1 label[for="q1_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q1_d:checked~.qbox1 label[for="q1_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q1_d:checked~.qbox1 .fb1-bad3{ display:block; }
+
+/* ── Q2 FITG ════ */
+#q2_a:checked~.qbox2 label.word-chip,#q2_b:checked~.qbox2 label.word-chip,#q2_c:checked~.qbox2 label.word-chip,#q2_d:checked~.qbox2 label.word-chip{ pointer-events:none; cursor:default; }
+#q2_b:checked~.qbox2 label[for="q2_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q2_b:checked~.qbox2 .fb2-ok{ display:block; }
+#q2_b:checked~.qbox2 .reveal-correct{ display:block; }
+#q2_a:checked~.qbox2 label[for="q2_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q2_a:checked~.qbox2 label[for="q2_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q2_a:checked~.qbox2 .fb2-bad{ display:block; }
+#q2_c:checked~.qbox2 label[for="q2_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q2_c:checked~.qbox2 label[for="q2_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q2_c:checked~.qbox2 .fb2-bad2{ display:block; }
+#q2_d:checked~.qbox2 label[for="q2_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q2_d:checked~.qbox2 label[for="q2_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q2_d:checked~.qbox2 .fb2-bad3{ display:block; }
+
+/* ── Q3 MCQ ════ */
+#q3_a:checked~.qbox3 label.opt,#q3_b:checked~.qbox3 label.opt,#q3_c:checked~.qbox3 label.opt,#q3_d:checked~.qbox3 label.opt{ pointer-events:none; cursor:default; }
+#q3_b:checked~.qbox3 label[for="q3_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q3_b:checked~.qbox3 .fb3-ok{ display:block; }
+#q3_a:checked~.qbox3 label[for="q3_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q3_a:checked~.qbox3 label[for="q3_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q3_a:checked~.qbox3 .fb3-bad{ display:block; }
+#q3_c:checked~.qbox3 label[for="q3_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q3_c:checked~.qbox3 label[for="q3_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q3_c:checked~.qbox3 .fb3-bad2{ display:block; }
+#q3_d:checked~.qbox3 label[for="q3_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q3_d:checked~.qbox3 label[for="q3_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q3_d:checked~.qbox3 .fb3-bad3{ display:block; }
+
+/* ── Q4 FITG ════ */
+#q4_a:checked~.qbox4 label.word-chip,#q4_b:checked~.qbox4 label.word-chip,#q4_c:checked~.qbox4 label.word-chip,#q4_d:checked~.qbox4 label.word-chip{ pointer-events:none; cursor:default; }
+#q4_c:checked~.qbox4 label[for="q4_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q4_c:checked~.qbox4 .fb4-ok{ display:block; }
+#q4_c:checked~.qbox4 .reveal-correct{ display:block; }
+#q4_a:checked~.qbox4 label[for="q4_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q4_a:checked~.qbox4 label[for="q4_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q4_a:checked~.qbox4 .fb4-bad{ display:block; }
+#q4_b:checked~.qbox4 label[for="q4_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q4_b:checked~.qbox4 label[for="q4_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q4_b:checked~.qbox4 .fb4-bad2{ display:block; }
+#q4_d:checked~.qbox4 label[for="q4_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q4_d:checked~.qbox4 label[for="q4_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q4_d:checked~.qbox4 .fb4-bad3{ display:block; }
+
+/* ── Q5 MCQ ════ */
+#q5_a:checked~.qbox5 label.opt,#q5_b:checked~.qbox5 label.opt,#q5_c:checked~.qbox5 label.opt,#q5_d:checked~.qbox5 label.opt{ pointer-events:none; cursor:default; }
+#q5_a:checked~.qbox5 label[for="q5_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q5_a:checked~.qbox5 .fb5-ok{ display:block; }
+#q5_b:checked~.qbox5 label[for="q5_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q5_b:checked~.qbox5 label[for="q5_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q5_b:checked~.qbox5 .fb5-bad{ display:block; }
+#q5_c:checked~.qbox5 label[for="q5_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q5_c:checked~.qbox5 label[for="q5_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q5_c:checked~.qbox5 .fb5-bad2{ display:block; }
+#q5_d:checked~.qbox5 label[for="q5_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q5_d:checked~.qbox5 label[for="q5_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q5_d:checked~.qbox5 .fb5-bad3{ display:block; }
+
+/* ── Q6 FITG ════ */
+#q6_a:checked~.qbox6 label.word-chip,#q6_b:checked~.qbox6 label.word-chip,#q6_c:checked~.qbox6 label.word-chip,#q6_d:checked~.qbox6 label.word-chip{ pointer-events:none; cursor:default; }
+#q6_d:checked~.qbox6 label[for="q6_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q6_d:checked~.qbox6 .fb6-ok{ display:block; }
+#q6_d:checked~.qbox6 .reveal-correct{ display:block; }
+#q6_a:checked~.qbox6 label[for="q6_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q6_a:checked~.qbox6 label[for="q6_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q6_a:checked~.qbox6 .fb6-bad{ display:block; }
+#q6_b:checked~.qbox6 label[for="q6_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q6_b:checked~.qbox6 label[for="q6_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q6_b:checked~.qbox6 .fb6-bad2{ display:block; }
+#q6_c:checked~.qbox6 label[for="q6_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q6_c:checked~.qbox6 label[for="q6_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q6_c:checked~.qbox6 .fb6-bad3{ display:block; }
+
+/* ── Q7 MCQ ════ */
+#q7_a:checked~.qbox7 label.opt,#q7_b:checked~.qbox7 label.opt,#q7_c:checked~.qbox7 label.opt,#q7_d:checked~.qbox7 label.opt{ pointer-events:none; cursor:default; }
+#q7_b:checked~.qbox7 label[for="q7_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q7_b:checked~.qbox7 .fb7-ok{ display:block; }
+#q7_a:checked~.qbox7 label[for="q7_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q7_a:checked~.qbox7 label[for="q7_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q7_a:checked~.qbox7 .fb7-bad{ display:block; }
+#q7_c:checked~.qbox7 label[for="q7_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q7_c:checked~.qbox7 label[for="q7_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q7_c:checked~.qbox7 .fb7-bad2{ display:block; }
+#q7_d:checked~.qbox7 label[for="q7_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q7_d:checked~.qbox7 label[for="q7_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q7_d:checked~.qbox7 .fb7-bad3{ display:block; }
+
+/* ── Q8 FITG ════ */
+#q8_a:checked~.qbox8 label.word-chip,#q8_b:checked~.qbox8 label.word-chip,#q8_c:checked~.qbox8 label.word-chip,#q8_d:checked~.qbox8 label.word-chip{ pointer-events:none; cursor:default; }
+#q8_c:checked~.qbox8 label[for="q8_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q8_c:checked~.qbox8 .fb8-ok{ display:block; }
+#q8_c:checked~.qbox8 .reveal-correct{ display:block; }
+#q8_a:checked~.qbox8 label[for="q8_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q8_a:checked~.qbox8 label[for="q8_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q8_a:checked~.qbox8 .fb8-bad{ display:block; }
+#q8_b:checked~.qbox8 label[for="q8_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q8_b:checked~.qbox8 label[for="q8_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q8_b:checked~.qbox8 .fb8-bad2{ display:block; }
+#q8_d:checked~.qbox8 label[for="q8_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q8_d:checked~.qbox8 label[for="q8_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q8_d:checked~.qbox8 .fb8-bad3{ display:block; }
+
+/* ── task badge ── */
+.task-badge{
+  display:inline-block; font-family:'Lato',sans-serif; font-size:11pt; font-weight:700;
+  padding:4px 14px; border-radius:20px; margin-bottom:12px;
+}
+
+/* ── step number circles ── */
+.step-num{
+  min-width:32px; height:32px; border-radius:50%; background:#007BA6; color:#fff;
+  font-family:'Lato',sans-serif; font-size:13pt; font-weight:700;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+
+/* ── live simulator ── */
+#sim-output{ font-family:'Courier New',monospace; font-size:12pt; line-height:1.8;
+  background:#1e1e2e; color:#a6e3a1; padding:14px 18px; border-radius:6px;
+  min-height:80px; white-space:pre-wrap; margin-top:8px; }
+#sim-input{ font-family:'Courier New',monospace; font-size:12pt; padding:8px 12px;
+  border:2px solid #007BA6; border-radius:6px; width:260px; }
+.sim-btn{ font-family:'Lato',sans-serif; font-size:12pt; font-weight:700;
+  padding:9px 20px; background:#007BA6; color:#fff; border:none; border-radius:6px;
+  cursor:pointer; margin:4px 6px 4px 0; }
+.sim-btn:hover{ background:#005f80; }
+.sim-btn.secondary{ background:#f5f5f5; color:#333; border:1px solid #d0d0d0; }
+.sim-btn.secondary:hover{ background:#e3f2fd; border-color:#007BA6; color:#007BA6; }
+
+/* ── progress tracker ── */
+.progress-bar-track{ background:#e0e0e0; border-radius:20px; height:12px; margin:8px 0 0; overflow:hidden; }
+.progress-bar-fill{ height:100%; border-radius:20px; background:#007BA6; transition:width 0.4s ease; }
+
+/* ── match activity ── */
+.match-term{ background:#ffffff; border:2px solid #d0d0d0; border-radius:6px; padding:10px 14px;
+  font-family:'Lato',sans-serif; font-size:13pt; font-weight:700; color:#007BA6; cursor:pointer;
+  user-select:none; margin-bottom:8px; }
+.match-term:hover,.match-def:hover{ background:#e3f2fd; border-color:#007BA6; }
+.match-def{ background:#f5f5f5; border:2px solid #d0d0d0; border-radius:6px; padding:10px 14px;
+  font-family:'Lato',sans-serif; font-size:13pt; color:#333; cursor:pointer;
+  user-select:none; margin-bottom:8px; }
+.match-term.sel,.match-def.sel{ background:#e3f2fd; border-color:#007BA6; }
+.match-term.ok,.match-def.ok{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; cursor:default; pointer-events:none; }
+.match-term.bad,.match-def.bad{ background:#ffebee; border-color:#C62828; }
+
+/* ── output trace table ── */
+table.otrace{ border-collapse:collapse; font-size:13pt; width:100%; margin-top:8px; }
+table.otrace th{ background:#007BA6; color:#fff; padding:9px 14px; text-align:left; font-family:'Lato',sans-serif; font-weight:700; font-size:12pt; }
+table.otrace td{ padding:9px 14px; border-bottom:1px solid #e0e0e0; font-family:'Courier New',monospace; font-size:12pt; }
+table.otrace tr:nth-child(even) td{ background:#f5f9fc; }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f5f5f5;font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;">
+<div style="max-width:900px;margin:0 auto;padding:0 0 60px;">
+
+<!-- ═══════════ BANNER ═══════════ -->
+<div style="background:#007BA6;padding:32px 40px 28px;">
+  <div style="font-size:11pt;font-weight:700;color:rgba(255,255,255,0.75);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Year 10 &nbsp;&#8250;&nbsp; GCSE Computer Science &nbsp;&#8250;&nbsp; Python Programming</div>
+  <div style="font-size:26pt;font-weight:700;color:#ffffff;margin:0 0 6px;line-height:1.2;">&#127916; Favourite Movies List Manager</div>
+  <div style="font-size:14pt;color:rgba(255,255,255,0.88);">Build Task &nbsp;|&nbsp; Lists &amp; List Operations</div>
+  <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;">
+    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 30 minutes</span>
+    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 5 build steps</span>
+    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 8 interactive checks</span>
+  </div>
+</div>
+
+<!-- ═══════════ CONTENTS ═══════════ -->
+<div style="background:#ffffff;border-bottom:1px solid #d0d0d0;padding:20px 40px;">
+  <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">What you will build</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>Create a list of movies</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>Display the full list</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>Add a new movie</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>Display a movie by index</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>Count how many movies</div>
+  </div>
+  <!-- progress bar -->
+  <div style="margin-top:16px;">
+    <div style="font-size:11pt;color:#007BA6;font-weight:700;margin-bottom:4px;">Your progress &nbsp;<span id="prog-label">0 / 8 checks complete</span></div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="prog-bar" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div style="padding:40px 40px 0;">
+
+<!-- ═══════════════════════ CONTEXT BOX ═══════════════════════ -->
+<div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:32px;">
+  <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">&#127919; The task</div>
+  <p style="margin:0 0 10px;">You are going to build a Python program called <strong>Favourite Movies List Manager</strong>. You will write it in <strong>five steps</strong>, each building on the last. After each step there is a quick interactive check &mdash; answer it before moving on.</p>
+  <p style="margin:0;">By the end you will have a working program that stores, displays, adds to, indexes into, and counts a list of movie titles.</p>
+</div>
+
+<!-- ═══════════════════════ STEP 1 ═══════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Create the movies list</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~4 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;">A <strong>1D list</strong> (called a list in Python) lets you store multiple values under one variable name. You create it with square brackets, with each item separated by a comma. Each item is a string so must be in quotes.</p>
+    <p style="margin:0;">Create a variable called <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">movies</code> and pre-load it with <strong>three film titles</strong> of your choice.</p>
+  </div>
+
+  <div style="border-left:4px solid #007BA6;background:#e3f2fd;padding:14px 18px;border-radius:0 6px 6px 0;margin:16px 0;">
+    <div style="font-size:11pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">&#128161; Key idea</div>
+    <p style="font-size:14pt;color:#0d47a1;line-height:1.6;margin:0;">A list is like a numbered shelf. Each slot holds one item and you can refer to any item by its <strong>index number</strong>. Python lists are <strong>zero-indexed</strong>&thinsp;&mdash;&thinsp;the first item is at index <code style="font-family:'Courier New',monospace;">0</code>, the second at index <code style="font-family:'Courier New',monospace;">1</code>, and so on.</p>
+  </div>
+
+  <!-- Code to write -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">&#9997; Write this code &mdash; Step 1</div>
+    <div class="code-block"><code><span class="cm"># Step 1 &mdash; Create the list</span>
+movies = [<span class="st">"Inception"</span>, <span class="st">"The Lion King"</span>, <span class="st">"Interstellar"</span>]</code></div>
+    <p style="font-size:13pt;color:#555;margin:10px 0 0;">Type this into your Python editor and run it. Nothing will be printed yet &mdash; the list is created and stored in memory.</p>
+  </div>
+
+  <!-- Visual diagram -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">How your list looks in memory</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:500px;">
+      <div style="text-align:center;font-family:'Courier New',monospace;font-size:11pt;font-weight:700;color:#007BA6;">index 0</div>
+      <div style="text-align:center;font-family:'Courier New',monospace;font-size:11pt;font-weight:700;color:#007BA6;">index 1</div>
+      <div style="text-align:center;font-family:'Courier New',monospace;font-size:11pt;font-weight:700;color:#007BA6;">index 2</div>
+      <div style="background:#1e1e2e;border-radius:6px;padding:10px 8px;text-align:center;"><code style="font-family:'Courier New',monospace;font-size:12pt;color:#a6e3a1;">"Inception"</code></div>
+      <div style="background:#1e1e2e;border-radius:6px;padding:10px 8px;text-align:center;"><code style="font-family:'Courier New',monospace;font-size:12pt;color:#a6e3a1;">"The Lion King"</code></div>
+      <div style="background:#1e1e2e;border-radius:6px;padding:10px 8px;text-align:center;"><code style="font-family:'Courier New',monospace;font-size:12pt;color:#a6e3a1;">"Interstellar"</code></div>
+    </div>
+    <div style="font-size:12pt;color:#555;margin-top:10px;">Variable name: <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">movies</code></div>
+  </div>
+
+  <!-- Q1 MCQ -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Check 1 of 8</div>
+    <div style="font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">Given the list <code style="font-family:'Courier New',monospace;">movies = ["Inception", "The Lion King", "Interstellar"]</code>, what is the value of <code style="font-family:'Courier New',monospace;">movies[1]</code>?</div>
+    <input type="radio" id="q1_a" name="q1">
+    <input type="radio" id="q1_b" name="q1">
+    <input type="radio" id="q1_c" name="q1">
+    <input type="radio" id="q1_d" name="q1">
+    <div class="qbox1">
+      <label for="q1_a" class="opt"><code style="font-family:'Courier New',monospace;">"Inception"</code> &mdash; the first item in the list</label>
+      <label for="q1_b" class="opt"><code style="font-family:'Courier New',monospace;">1</code> &mdash; the index number itself</label>
+      <label for="q1_c" class="opt"><code style="font-family:'Courier New',monospace;">"The Lion King"</code> &mdash; the item at index 1</label>
+      <label for="q1_d" class="opt"><code style="font-family:'Courier New',monospace;">"Interstellar"</code> &mdash; the last item in the list</label>
+      <div class="fb fb-ok fb1-ok" data-pts="1">&#10003; Correct! Python lists are <strong>zero-indexed</strong>: index 0 = "Inception", index 1 = "The Lion King", index 2 = "Interstellar". Always start counting from 0, not 1.</div>
+      <div class="fb fb-bad fb1-bad">&#10007; That is index <code style="font-family:'Courier New',monospace;">0</code>, not index <code style="font-family:'Courier New',monospace;">1</code>. Python starts counting from zero &mdash; <code style="font-family:'Courier New',monospace;">movies[0]</code> is "Inception", <code style="font-family:'Courier New',monospace;">movies[1]</code> is "The Lion King".</div>
+      <div class="fb fb-bad fb1-bad2">&#10007; <code style="font-family:'Courier New',monospace;">movies[1]</code> returns the <em>value stored</em> at index 1, not the number 1 itself. The value stored there is the string "The Lion King".</div>
+      <div class="fb fb-bad fb1-bad3">&#10007; "Interstellar" is at index <code style="font-family:'Courier New',monospace;">2</code> &mdash; the third position. Remember: Python counting starts at 0, so index 1 is the <em>second</em> item, which is "The Lion King".</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ STEP 2 ═══════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Display the full list</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~5 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;">Now you need to show the user all the movies currently in the list. You will use a <strong><code style="font-family:'Courier New',monospace;">for</code> loop</strong> to iterate through every item and print each one on its own line with a neat label.</p>
+    <p style="margin:0;">A <code style="font-family:'Courier New',monospace;">for</code> loop automatically steps through every element in the list one by one &mdash; you do not need to know how many there are.</p>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">&#9997; Add this code &mdash; Step 2</div>
+    <div class="code-block"><code><span class="cm"># Step 2 &mdash; Display all movies</span>
+<span class="bi">print</span>(<span class="st">"--- Your Movie List ---"</span>)
+<span class="kw">for</span> movie <span class="kw">in</span> movies:
+    <span class="bi">print</span>(<span class="st">"&#9654;"</span>, movie)</code></div>
+
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 8px;">Expected output</div>
+    <div style="background:#1e1e2e;border-radius:6px;padding:14px 18px;overflow-x:auto;">
+      <code style="font-family:'Courier New',monospace;font-size:12pt;line-height:1.8;color:#a6e3a1;white-space:pre;display:block;">--- Your Movie List ---
+&#9654; Inception
+&#9654; The Lion King
+&#9654; Interstellar</code>
+    </div>
+  </div>
+
+  <!-- Q2 FITG -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Check 2 of 8 &mdash; Fill in the gap</div>
+    <div style="font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">What keyword fills the gap to correctly loop through every item in the list?</div>
+    <div class="code-block"><code><span class="kw">for</span> movie <span class="gap-box">&#9744;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> movies:
+    <span class="bi">print</span>(<span class="st">"&#9654;"</span>, movie)</code></div>
+    <div style="font-size:13pt;color:#555;margin:12px 0 10px;">Choose the correct keyword:</div>
+    <input type="radio" id="q2_a" name="q2">
+    <input type="radio" id="q2_b" name="q2">
+    <input type="radio" id="q2_c" name="q2">
+    <input type="radio" id="q2_d" name="q2">
+    <div class="qbox2">
+      <label for="q2_a" class="word-chip">from</label>
+      <label for="q2_b" class="word-chip">in</label>
+      <label for="q2_c" class="word-chip">of</label>
+      <label for="q2_d" class="word-chip">within</label>
+      <div class="fb fb-ok fb2-ok" data-pts="1">&#10003; Correct! The keyword <code style="font-family:'Courier New',monospace;">in</code> is always used with Python's <code style="font-family:'Courier New',monospace;">for</code> loop. It tells Python to take each item from the list in turn. The full line reads: <em>"for each movie in movies, do..."</em>
+        <div class="reveal-correct">
+          <div class="code-block" style="margin-top:10px;"><code><span class="kw">for</span> movie <span class="kw" style="color:#a6e3a1;">in</span> movies:</code></div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb2-bad">&#10007; <code style="font-family:'Courier New',monospace;">from</code> is not used in Python <code style="font-family:'Courier New',monospace;">for</code> loops to iterate over lists. The correct keyword is <code style="font-family:'Courier New',monospace;">in</code> &mdash; <code style="font-family:'Courier New',monospace;">for movie in movies:</code>.</div>
+      <div class="fb fb-bad fb2-bad2">&#10007; <code style="font-family:'Courier New',monospace;">of</code> is not a valid Python keyword for iteration. Python always uses <code style="font-family:'Courier New',monospace;">in</code>: <code style="font-family:'Courier New',monospace;">for movie in movies:</code>.</div>
+      <div class="fb fb-bad fb2-bad3">&#10007; <code style="font-family:'Courier New',monospace;">within</code> is not a Python keyword at all. The correct word is <code style="font-family:'Courier New',monospace;">in</code>: <code style="font-family:'Courier New',monospace;">for movie in movies:</code>.</div>
+    </div>
+  </div>
+
+  <!-- Q3 MCQ -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Check 3 of 8</div>
+    <div style="font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">A student writes <code style="font-family:'Courier New',monospace;">print(movies)</code> instead of using a <code style="font-family:'Courier New',monospace;">for</code> loop. What will the output look like?</div>
+    <input type="radio" id="q3_a" name="q3">
+    <input type="radio" id="q3_b" name="q3">
+    <input type="radio" id="q3_c" name="q3">
+    <input type="radio" id="q3_d" name="q3">
+    <div class="qbox3">
+      <label for="q3_a" class="opt">Each movie on its own neat line, just like the <code style="font-family:'Courier New',monospace;">for</code> loop</label>
+      <label for="q3_b" class="opt"><code style="font-family:'Courier New',monospace;">['Inception', 'The Lion King', 'Interstellar']</code> &mdash; the raw list with brackets and commas</label>
+      <label for="q3_c" class="opt">An error &mdash; you cannot print a list directly</label>
+      <label for="q3_d" class="opt">Only the first item in the list</label>
+      <div class="fb fb-ok fb3-ok" data-pts="1">&#10003; Correct! <code style="font-family:'Courier New',monospace;">print(movies)</code> prints the entire list as Python stores it internally &mdash; with square brackets, commas, and quotes. This is useful for debugging but not great for user-friendly display. A <code style="font-family:'Courier New',monospace;">for</code> loop gives you control over the format of each item.</div>
+      <div class="fb fb-bad fb3-bad">&#10007; <code style="font-family:'Courier New',monospace;">print(movies)</code> does not format each item on its own line &mdash; it prints the raw Python list representation: <code style="font-family:'Courier New',monospace;">['Inception', 'The Lion King', 'Interstellar']</code>. You need a <code style="font-family:'Courier New',monospace;">for</code> loop for clean formatting.</div>
+      <div class="fb fb-bad fb3-bad2">&#10007; You can print a list directly in Python without an error &mdash; it just shows the raw list format with brackets, commas and quotes: <code style="font-family:'Courier New',monospace;">['Inception', 'The Lion King', 'Interstellar']</code>.</div>
+      <div class="fb fb-bad fb3-bad3">&#10007; <code style="font-family:'Courier New',monospace;">print(movies)</code> prints the <em>whole</em> list, not just the first item. To print only the first item you would write <code style="font-family:'Courier New',monospace;">print(movies[0])</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ STEP 3 ═══════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Add a new movie</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~5 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;">Now let the user add a movie to the list. You will use <code style="font-family:'Courier New',monospace;">input()</code> to ask for the title and the list method <code style="font-family:'Courier New',monospace;">.append()</code> to add it to the <strong>end</strong> of the list.</p>
+    <p style="margin:0;"><code style="font-family:'Courier New',monospace;">.append()</code> always adds the new item as the <strong>last element</strong>. The list grows by one each time it is called.</p>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">&#9997; Add this code &mdash; Step 3</div>
+    <div class="code-block"><code><span class="cm"># Step 3 &mdash; Add a new movie</span>
+new_movie = <span class="bi">input</span>(<span class="st">"Enter a movie to add: "</span>)
+movies.<span class="fn">append</span>(new_movie)
+<span class="bi">print</span>(<span class="st">"&#10003; Added!"</span>, new_movie, <span class="st">"has been added to your list."</span>)</code></div>
+
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 8px;">Example run</div>
+    <div style="background:#1e1e2e;border-radius:6px;padding:14px 18px;overflow-x:auto;">
+      <code style="font-family:'Courier New',monospace;font-size:12pt;line-height:1.8;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#89b4fa;">Enter a movie to add: </span><span style="color:#fab387;">Avengers</span>
+<span style="color:#a6e3a1;">&#10003; Added! Avengers has been added to your list.</span></code>
+    </div>
+  </div>
+
+  <!-- Interactive simulator -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">&#9654; Try it &mdash; live movie list simulator</div>
+    <div style="font-size:13pt;color:#555;margin-bottom:12px;">This simulator mimics your Python program. Add movies, display the list, and see it update in real time.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" id="sim-input" placeholder="Type a movie title..." onkeydown="if(event.key==='Enter')simAdd()">
+      <button class="sim-btn" onclick="simAdd()">&#43; Add movie</button>
+      <button class="sim-btn secondary" onclick="simDisplay()">&#128250; Display list</button>
+      <button class="sim-btn secondary" onclick="simCount()">&#35; Count movies</button>
+      <button class="sim-btn secondary" onclick="simReset()" style="color:#C62828;border-color:#C62828;">&#8635; Reset</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+      <span style="font-size:13pt;color:#555;">Get movie at index:</span>
+      <input type="number" id="sim-idx" min="0" style="font-family:'Courier New',monospace;font-size:12pt;width:70px;padding:7px 10px;border:2px solid #007BA6;border-radius:6px;">
+      <button class="sim-btn" onclick="simIndex()">&#128269; Get by index</button>
+    </div>
+    <div id="sim-output">--- Movie List Simulator ---
+Start by adding a movie above, or click Display List.</div>
+  </div>
+
+  <!-- Q4 FITG -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Check 4 of 8 &mdash; Fill in the gap</div>
+    <div style="font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">Complete the line of code that adds the user's input to the end of the movies list:</div>
+    <div class="code-block"><code>new_movie = <span class="bi">input</span>(<span class="st">"Enter a movie to add: "</span>)
+movies.<span class="gap-box">&#9744;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>(new_movie)</code></div>
+    <div style="font-size:13pt;color:#555;margin:12px 0 10px;">Which method correctly fills the gap?</div>
+    <input type="radio" id="q4_a" name="q4">
+    <input type="radio" id="q4_b" name="q4">
+    <input type="radio" id="q4_c" name="q4">
+    <input type="radio" id="q4_d" name="q4">
+    <div class="qbox4">
+      <label for="q4_a" class="word-chip">add()</label>
+      <label for="q4_b" class="word-chip">insert()</label>
+      <label for="q4_c" class="word-chip">append()</label>
+      <label for="q4_d" class="word-chip">push()</label>
+      <div class="fb fb-ok fb4-ok" data-pts="1">&#10003; Correct! <code style="font-family:'Courier New',monospace;">.append()</code> adds an item to the <strong>end</strong> of a Python list. It takes exactly one argument &mdash; the value to add. The list grows by one element each time it is called.
+        <div class="reveal-correct">
+          <div class="code-block" style="margin-top:10px;"><code>movies.<span class="fn" style="color:#a6e3a1;">append</span>(new_movie)</code></div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb4-bad">&#10007; <code style="font-family:'Courier New',monospace;">.add()</code> is not a valid Python list method. Python lists use <code style="font-family:'Courier New',monospace;">.append()</code> to add items to the end. (<code style="font-family:'Courier New',monospace;">.add()</code> is used with Python <em>sets</em>, which are different.)</div>
+      <div class="fb fb-bad fb4-bad2">&#10007; <code style="font-family:'Courier New',monospace;">.insert()</code> does exist in Python, but it takes <em>two</em> arguments: a position and a value, e.g. <code style="font-family:'Courier New',monospace;">movies.insert(0, new_movie)</code>. To simply add to the <em>end</em>, use <code style="font-family:'Courier New',monospace;">.append()</code>.</div>
+      <div class="fb fb-bad fb4-bad3">&#10007; <code style="font-family:'Courier New',monospace;">.push()</code> is not a Python list method &mdash; it exists in JavaScript. Python uses <code style="font-family:'Courier New',monospace;">.append()</code> to add items to the end of a list.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ STEP 4 ═══════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Display a movie by index</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~6 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;">Let the user choose <strong>which</strong> movie to display by entering its index number. You will need to use <code style="font-family:'Courier New',monospace;">int()</code> to convert the user's text input into an integer, because <code style="font-family:'Courier New',monospace;">input()</code> always returns a string.</p>
+    <p style="margin:0;">You should also add a check: if the user enters an index that is out of range, display a helpful error message rather than letting Python crash.</p>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">&#9997; Add this code &mdash; Step 4</div>
+    <div class="code-block"><code><span class="cm"># Step 4 &mdash; Display a movie by index</span>
+index = <span class="bi">int</span>(<span class="bi">input</span>(<span class="st">"Enter an index number (0, 1, 2 ...): "</span>))
+
+<span class="kw">if</span> <span class="nu">0</span> &lt;= index &lt; <span class="bi">len</span>(movies):
+    <span class="bi">print</span>(<span class="st">"Movie at index"</span>, index, <span class="st">":"</span>, movies[index])
+<span class="kw">else</span>:
+    <span class="bi">print</span>(<span class="st">"&#10007; Invalid index. Please enter a number between 0 and"</span>, <span class="bi">len</span>(movies) <span class="op">-</span> <span class="nu">1</span>)</code></div>
+
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 8px;">Two example runs</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div>
+        <div style="font-size:12pt;font-weight:700;color:#388e3c;margin-bottom:6px;">&#10003; Valid index</div>
+        <div style="background:#1e1e2e;border-radius:6px;padding:12px 16px;">
+          <code style="font-family:'Courier New',monospace;font-size:12pt;line-height:1.8;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#89b4fa;">Enter an index: </span><span style="color:#fab387;">1</span>
+<span style="color:#a6e3a1;">Movie at index 1 : The Lion King</span></code>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12pt;font-weight:700;color:#C62828;margin-bottom:6px;">&#10007; Invalid index</div>
+        <div style="background:#1e1e2e;border-radius:6px;padding:12px 16px;">
+          <code style="font-family:'Courier New',monospace;font-size:12pt;line-height:1.8;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#89b4fa;">Enter an index: </span><span style="color:#fab387;">99</span>
+<span style="color:#f38ba8;">&#10007; Invalid index. Please enter
+a number between 0 and 2</span></code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-left:4px solid #007BA6;background:#e3f2fd;padding:14px 18px;border-radius:0 6px 6px 0;margin:16px 0;">
+    <div style="font-size:11pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">&#128161; Why <code style="font-family:'Courier New',monospace;">int()</code>?</div>
+    <p style="font-size:14pt;color:#0d47a1;line-height:1.6;margin:0;"><code style="font-family:'Courier New',monospace;">input()</code> <strong>always returns a string</strong>, even if the user types a number. Writing <code style="font-family:'Courier New',monospace;">int(input(...))</code> converts that string into an integer so it can be used as an index. Without <code style="font-family:'Courier New',monospace;">int()</code>, Python would raise a <code style="font-family:'Courier New',monospace;">TypeError</code>.</p>
+  </div>
+
+  <!-- Q5 MCQ -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Check 5 of 8</div>
+    <div style="font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">The list currently has 4 movies (indices 0&ndash;3). A student types index <code style="font-family:'Courier New',monospace;">4</code>. What does the program print?</div>
+    <input type="radio" id="q5_a" name="q5">
+    <input type="radio" id="q5_b" name="q5">
+    <input type="radio" id="q5_c" name="q5">
+    <input type="radio" id="q5_d" name="q5">
+    <div class="qbox5">
+      <label for="q5_a" class="opt">&#10007; Invalid index. Please enter a number between 0 and 3</label>
+      <label for="q5_b" class="opt">The fourth movie in the list</label>
+      <label for="q5_c" class="opt">An unhandled <code style="font-family:'Courier New',monospace;">IndexError</code> and the program crashes</label>
+      <label for="q5_d" class="opt"><code style="font-family:'Courier New',monospace;">None</code></label>
+      <div class="fb fb-ok fb5-ok" data-pts="1">&#10003; Correct! The <code style="font-family:'Courier New',monospace;">if 0 &lt;= index &lt; len(movies)</code> check catches this. A 4-item list has valid indices 0&ndash;3, so index 4 fails the check and the <code style="font-family:'Courier New',monospace;">else</code> branch runs, printing the friendly error message.</div>
+      <div class="fb fb-bad fb5-bad">&#10007; Index 4 does not exist in a 4-item list (valid indices: 0, 1, 2, 3). The <code style="font-family:'Courier New',monospace;">if</code> check detects this and prints the error message, not a movie.</div>
+      <div class="fb fb-bad fb5-bad2">&#10007; Without the <code style="font-family:'Courier New',monospace;">if</code> check that would be true &mdash; Python would raise an <code style="font-family:'Courier New',monospace;">IndexError</code>. But <em>with</em> the check in place, the <code style="font-family:'Courier New',monospace;">else</code> branch catches it and prints a friendly message instead of crashing.</div>
+      <div class="fb fb-bad fb5-bad3">&#10007; Python does not print <code style="font-family:'Courier New',monospace;">None</code> here. The <code style="font-family:'Courier New',monospace;">if</code> check sees that 4 is not within the valid range 0&ndash;3 and runs the <code style="font-family:'Courier New',monospace;">else</code> branch, which prints the invalid-index error message.</div>
+    </div>
+  </div>
+
+  <!-- Q6 FITG -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Check 6 of 8 &mdash; Fill in the gap</div>
+    <div style="font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">A student writes this code but the index conversion is missing. Which function call correctly fills the gap so the input is treated as a number?</div>
+    <div class="code-block"><code>index = <span class="gap-box">&#9744;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="bi">print</span>(movies[index])</code></div>
+    <div style="font-size:13pt;color:#555;margin:12px 0 10px;">Choose the correct replacement:</div>
+    <input type="radio" id="q6_a" name="q6">
+    <input type="radio" id="q6_b" name="q6">
+    <input type="radio" id="q6_c" name="q6">
+    <input type="radio" id="q6_d" name="q6">
+    <div class="qbox6">
+      <label for="q6_a" class="word-chip">input("Enter index: ")</label>
+      <label for="q6_b" class="word-chip">str(input("Enter index: "))</label>
+      <label for="q6_c" class="word-chip">float(input("Enter index: "))</label>
+      <label for="q6_d" class="word-chip">int(input("Enter index: "))</label>
+      <div class="fb fb-ok fb6-ok" data-pts="1">&#10003; Correct! <code style="font-family:'Courier New',monospace;">int(input(...))</code> first reads the user's text, then converts it to a whole number. List indices must be integers &mdash; using just <code style="font-family:'Courier New',monospace;">input()</code> returns a string, which would cause a <code style="font-family:'Courier New',monospace;">TypeError</code> when used as an index.
+        <div class="reveal-correct">
+          <div class="code-block" style="margin-top:10px;"><code>index = <span class="bi" style="color:#a6e3a1;">int</span>(<span class="bi">input</span>(<span class="st">"Enter index: "</span>))</code></div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb6-bad">&#10007; <code style="font-family:'Courier New',monospace;">input()</code> alone returns a <strong>string</strong>. Using a string as a list index causes a <code style="font-family:'Courier New',monospace;">TypeError</code>. You must convert it first with <code style="font-family:'Courier New',monospace;">int()</code>.</div>
+      <div class="fb fb-bad fb6-bad2">&#10007; <code style="font-family:'Courier New',monospace;">str(input(...))</code> wraps a string in another string conversion &mdash; still a string. List indices must be <em>integers</em>. Use <code style="font-family:'Courier New',monospace;">int(input(...))</code>.</div>
+      <div class="fb fb-bad fb6-bad3">&#10007; <code style="font-family:'Courier New',monospace;">float()</code> would give a decimal number like <code style="font-family:'Courier New',monospace;">1.0</code>, which Python cannot use as a list index. List indices must be <strong>integers</strong>. Use <code style="font-family:'Courier New',monospace;">int()</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ STEP 5 ═══════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Count how many movies</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~5 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="margin:0 0 12px;">Finally, display how many movies are currently in the list. Python's built-in <code style="font-family:'Courier New',monospace;">len()</code> function returns the <strong>number of items</strong> in any list. This updates automatically as you add movies &mdash; no manual counting needed.</p>
+    <p style="margin:0;"><strong>Note:</strong> <code style="font-family:'Courier New',monospace;">len()</code> returns the <em>count</em> of items, which is always one more than the last valid index. A list with 3 items has <code style="font-family:'Courier New',monospace;">len() = 3</code> but a last index of <code style="font-family:'Courier New',monospace;">2</code>.</p>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">&#9997; Add this code &mdash; Step 5</div>
+    <div class="code-block"><code><span class="cm"># Step 5 &mdash; Count movies</span>
+count = <span class="bi">len</span>(movies)
+<span class="bi">print</span>(<span class="st">"You have"</span>, count, <span class="st">"movies in your list."</span>)</code></div>
+
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin:16px 0 8px;">Expected output (after one movie added)</div>
+    <div style="background:#1e1e2e;border-radius:6px;padding:14px 18px;">
+      <code style="font-family:'Courier New',monospace;font-size:12pt;line-height:1.8;color:#a6e3a1;display:block;">You have 4 movies in your list.</code>
+    </div>
+  </div>
+
+  <!-- Complete program -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">&#127942; The complete program &mdash; all 5 steps together</div>
+    <div style="font-size:13pt;color:#555;margin-bottom:10px;">Here is what your finished program should look like:</div>
+    <div class="code-block"><code><span class="cm"># Favourite Movies List Manager</span>
+<span class="cm"># ================================</span>
+
+<span class="cm"># Step 1 &mdash; Create the list</span>
+movies = [<span class="st">"Inception"</span>, <span class="st">"The Lion King"</span>, <span class="st">"Interstellar"</span>]
+
+<span class="cm"># Step 2 &mdash; Display all movies</span>
+<span class="bi">print</span>(<span class="st">"--- Your Movie List ---"</span>)
+<span class="kw">for</span> movie <span class="kw">in</span> movies:
+    <span class="bi">print</span>(<span class="st">"&#9654;"</span>, movie)
+
+<span class="cm"># Step 3 &mdash; Add a new movie</span>
+new_movie = <span class="bi">input</span>(<span class="st">"\nEnter a movie to add: "</span>)
+movies.<span class="fn">append</span>(new_movie)
+<span class="bi">print</span>(<span class="st">"&#10003; Added!"</span>, new_movie, <span class="st">"has been added to your list."</span>)
+
+<span class="cm"># Step 4 &mdash; Display a movie by index</span>
+index = <span class="bi">int</span>(<span class="bi">input</span>(<span class="st">"\nEnter an index number (0, 1, 2 ...): "</span>))
+<span class="kw">if</span> <span class="nu">0</span> &lt;= index &lt; <span class="bi">len</span>(movies):
+    <span class="bi">print</span>(<span class="st">"Movie at index"</span>, index, <span class="st">":"</span>, movies[index])
+<span class="kw">else</span>:
+    <span class="bi">print</span>(<span class="st">"&#10007; Invalid index. Please enter a number between 0 and"</span>, <span class="bi">len</span>(movies) <span class="op">-</span> <span class="nu">1</span>)
+
+<span class="cm"># Step 5 &mdash; Count movies</span>
+count = <span class="bi">len</span>(movies)
+<span class="bi">print</span>(<span class="st">"\nYou have"</span>, count, <span class="st">"movies in your list."</span>)</code></div>
+  </div>
+
+  <!-- Q7 MCQ -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Check 7 of 8</div>
+    <div style="font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">After running the full program and adding one movie, the list has 4 items. What does <code style="font-family:'Courier New',monospace;">len(movies)</code> return, and what is the index of the last item?</div>
+    <input type="radio" id="q7_a" name="q7">
+    <input type="radio" id="q7_b" name="q7">
+    <input type="radio" id="q7_c" name="q7">
+    <input type="radio" id="q7_d" name="q7">
+    <div class="qbox7">
+      <label for="q7_a" class="opt"><code style="font-family:'Courier New',monospace;">len()</code> returns 4 &mdash; but the last index is also 4</label>
+      <label for="q7_b" class="opt"><code style="font-family:'Courier New',monospace;">len()</code> returns 4 &mdash; and the last valid index is 3</label>
+      <label for="q7_c" class="opt"><code style="font-family:'Courier New',monospace;">len()</code> returns 3 &mdash; because counting starts at 0</label>
+      <label for="q7_d" class="opt"><code style="font-family:'Courier New',monospace;">len()</code> returns the last index, which is 3</label>
+      <div class="fb fb-ok fb7-ok" data-pts="1">&#10003; Correct! <code style="font-family:'Courier New',monospace;">len()</code> counts items &mdash; there are <strong>4</strong> movies. But because Python is zero-indexed, the valid indices are 0, 1, 2, 3 &mdash; so the last valid index is <strong>3</strong> (which is <code style="font-family:'Courier New',monospace;">len(movies) - 1</code>). This is why the error message uses <code style="font-family:'Courier New',monospace;">len(movies) - 1</code>.</div>
+      <div class="fb fb-bad fb7-bad">&#10007; <code style="font-family:'Courier New',monospace;">len()</code> does return 4, but the last valid index is <strong>3</strong>, not 4. Index 4 does not exist and would cause an <code style="font-family:'Courier New',monospace;">IndexError</code>. The last index is always <code style="font-family:'Courier New',monospace;">len(movies) - 1</code>.</div>
+      <div class="fb fb-bad fb7-bad2">&#10007; <code style="font-family:'Courier New',monospace;">len()</code> counts the <em>number of items</em>, which is always one more than the last index. With 4 items, <code style="font-family:'Courier New',monospace;">len()</code> returns <strong>4</strong>, and the last index is 3. The function counts from 1 even though indexing starts at 0.</div>
+      <div class="fb fb-bad fb7-bad3">&#10007; <code style="font-family:'Courier New',monospace;">len()</code> returns the <em>count</em> of items, not the last index. With 4 items it returns <strong>4</strong>. The last valid index is 3. That is why you write <code style="font-family:'Courier New',monospace;">len(movies) - 1</code> when you need the last index.</div>
+    </div>
+  </div>
+
+  <!-- Q8 FITG -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Check 8 of 8 &mdash; Fill in the gap &#11088; Challenge</div>
+    <div style="font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">A student wants to print <em>"You have X movies in your list."</em> but uses the wrong function. Which correctly fills the gap to get the count?</div>
+    <div class="code-block"><code>count = <span class="gap-box">&#9744;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>(movies)
+<span class="bi">print</span>(<span class="st">"You have"</span>, count, <span class="st">"movies in your list."</span>)</code></div>
+    <div style="font-size:13pt;color:#555;margin:12px 0 10px;">Which built-in function correctly fills the gap?</div>
+    <input type="radio" id="q8_a" name="q8">
+    <input type="radio" id="q8_b" name="q8">
+    <input type="radio" id="q8_c" name="q8">
+    <input type="radio" id="q8_d" name="q8">
+    <div class="qbox8">
+      <label for="q8_a" class="word-chip">count()</label>
+      <label for="q8_b" class="word-chip">size()</label>
+      <label for="q8_c" class="word-chip">len()</label>
+      <label for="q8_d" class="word-chip">length()</label>
+      <div class="fb fb-ok fb8-ok" data-pts="1">&#10003; Correct! <code style="font-family:'Courier New',monospace;">len()</code> is Python's built-in function for finding the number of items in a list (or any sequence). It takes the list as its argument and returns an integer. It's one of the most commonly used Python functions.
+        <div class="reveal-correct">
+          <div class="code-block" style="margin-top:10px;"><code>count = <span class="bi" style="color:#a6e3a1;">len</span>(movies)  <span class="cm"># e.g. returns 4</span></code></div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb8-bad">&#10007; <code style="font-family:'Courier New',monospace;">count()</code> is a list <em>method</em>, but it counts how many times a specific value appears, not the total items. You'd write <code style="font-family:'Courier New',monospace;">movies.count("Inception")</code>. To get the total number of items, use <code style="font-family:'Courier New',monospace;">len()</code>.</div>
+      <div class="fb fb-bad fb8-bad2">&#10007; <code style="font-family:'Courier New',monospace;">size()</code> does not exist as a built-in Python function for lists. It is used in other languages (e.g. Java, C++). In Python, use <code style="font-family:'Courier New',monospace;">len()</code>.</div>
+      <div class="fb fb-bad fb8-bad3">&#10007; <code style="font-family:'Courier New',monospace;">length()</code> does not exist in Python. Many other languages use <code style="font-family:'Courier New',monospace;">length()</code> or <code style="font-family:'Courier New',monospace;">.length</code>, but Python's equivalent is the built-in function <code style="font-family:'Courier New',monospace;">len()</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SUMMARY ═══════════════════════ -->
+<div>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:16pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">&#10003;</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Build complete &mdash; what you have learned</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="margin:0;">Well done for completing the Favourite Movies List Manager! Here is a quick-reference summary of every Python concept used in this task:</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px;margin-bottom:16px;">
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">movies = [...]</div>
+      <div style="font-size:13pt;color:#333;">Creates a 1D list. Items in quotes are strings. The variable stores the whole list.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">movies[0]</div>
+      <div style="font-size:13pt;color:#333;">Accesses the item at index 0 (the first item). Python lists are zero-indexed.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">for movie in movies:</div>
+      <div style="font-size:13pt;color:#333;">Loops through every item in the list automatically. No need to know the length.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">movies.append(x)</div>
+      <div style="font-size:13pt;color:#333;">Adds item <code style="font-family:'Courier New',monospace;">x</code> to the end of the list. The list grows by 1.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">int(input(...))</div>
+      <div style="font-size:13pt;color:#333;"><code style="font-family:'Courier New',monospace;">input()</code> always returns a string. Wrap it in <code style="font-family:'Courier New',monospace;">int()</code> to convert to an integer index.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">len(movies)</div>
+      <div style="font-size:13pt;color:#333;">Returns the number of items in the list. Last valid index = <code style="font-family:'Courier New',monospace;">len() - 1</code>.</div>
+    </div>
+  </div>
+
+  <!-- Extension challenges -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">&#11088; Extension challenges &mdash; if you finish early</div>
+    <div style="display:flex;gap:12px;margin-bottom:10px;align-items:flex-start;">
+      <div style="min-width:28px;height:28px;border-radius:50%;background:#007BA6;color:#fff;font-size:12pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">A</div>
+      <div>
+        <div style="font-size:14pt;font-weight:700;margin-bottom:2px;">Remove a movie</div>
+        <div style="font-size:13pt;color:#555;">Ask the user for a movie title and use <code style="font-family:'Courier New',monospace;">movies.remove(title)</code> to delete it from the list. What happens if the title is not in the list?</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:10px;align-items:flex-start;">
+      <div style="min-width:28px;height:28px;border-radius:50%;background:#007BA6;color:#fff;font-size:12pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">B</div>
+      <div>
+        <div style="font-size:14pt;font-weight:700;margin-bottom:2px;">Search the list</div>
+        <div style="font-size:13pt;color:#555;">Ask the user for a title and check whether it is in the list using <code style="font-family:'Courier New',monospace;">if title in movies:</code>. Print a suitable message for both cases.</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <div style="min-width:28px;height:28px;border-radius:50%;background:#007BA6;color:#fff;font-size:12pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">C</div>
+      <div>
+        <div style="font-size:14pt;font-weight:700;margin-bottom:2px;">Menu loop</div>
+        <div style="font-size:13pt;color:#555;">Wrap all five steps inside a <code style="font-family:'Courier New',monospace;">while True</code> loop with a menu. Let the user choose what to do (display / add / get by index / count / quit) until they type <code style="font-family:'Courier New',monospace;">"Q"</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-left:4px solid #00796B;background:#e8f5e9;padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;">
+    <p style="font-size:14pt;font-weight:700;font-style:italic;color:#00796B;line-height:1.6;margin:0;">Great work completing the build task! You now know how to create, display, update, index, and measure a Python list &mdash; skills that underpin almost every real-world Python program.</p>
+  </div>
+</div>
+
+</div><!-- end padding div -->
+</div><!-- end max-width div -->
+
+<script>
+// ── PROGRESS TRACKER ──
+var totalPts = 8, earnedPts = 0;
+var answered = {};
+document.querySelectorAll('input[type="radio"]').forEach(function(radio){
+  radio.addEventListener('change', function(){
+    var qname = this.name;
+    if(answered[qname]) return;
+    var fb = this.closest('.qbox'+qname.replace('q',''));
+    if(!fb) fb = this.closest('[class^="qbox"]');
+    // find the ok feedback for this question
+    var okFb = document.querySelector('.fb'+qname.replace('q','')+'-ok');
+    if(okFb && window.getComputedStyle(okFb).display !== 'none'){
+      answered[qname] = true;
+      earnedPts++;
+      updateProgress();
+    } else {
+      // wrong — allow re-answer only if not already locked
+    }
+    // check after short delay for CSS to apply
+    setTimeout(function(){
+      var okEl = document.querySelector('.fb'+qname.replace('q','')+'-ok');
+      if(okEl && window.getComputedStyle(okEl).display !== 'none' && !answered[qname]){
+        answered[qname] = true; earnedPts++; updateProgress();
+      }
+    }, 50);
+  });
+});
+
+function updateProgress(){
+  var pct = Math.round((earnedPts/totalPts)*100);
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-label').textContent = earnedPts+' / '+totalPts+' checks complete';
+}
+
+// ── LIVE SIMULATOR ──
+var simMovies = ['Inception','The Lion King','Interstellar'];
+
+function simOut(text){ document.getElementById('sim-output').textContent = text; }
+
+function simAdd(){
+  var val = document.getElementById('sim-input').value.trim();
+  if(!val){ simOut('Please type a movie title first.'); return; }
+  simMovies.push(val);
+  simOut('✓ Added! "'+val+'" has been added to your list.\n\nThe list now has '+simMovies.length+' movie(s).\nClick "Display List" to see all movies.');
+  document.getElementById('sim-input').value = '';
+}
+
+function simDisplay(){
+  if(simMovies.length===0){ simOut('Your list is empty. Add a movie first!'); return; }
+  var out = '--- Your Movie List ---\n';
+  simMovies.forEach(function(m,i){ out += '▶ ['+i+'] '+m+'\n'; });
+  simOut(out);
+}
+
+function simCount(){
+  simOut('You have '+simMovies.length+' movie(s) in your list.\nLast valid index: '+(simMovies.length-1));
+}
+
+function simIndex(){
+  var idx = parseInt(document.getElementById('sim-idx').value);
+  if(isNaN(idx)){ simOut('Please enter an index number in the box.'); return; }
+  if(idx>=0 && idx<simMovies.length){
+    simOut('Movie at index '+idx+': '+simMovies[idx]);
+  } else {
+    simOut('✗ Invalid index '+idx+'.\nValid range: 0 to '+(simMovies.length-1));
+  }
+}
+
+function simReset(){
+  simMovies = ['Inception','The Lion King','Interstellar'];
+  simOut('--- Movie List Simulator ---\nList reset to 3 original movies.\nClick "Display List" to see them.');
+}
+
+// ── PROGRESS (improved: check on any radio change) ──
+document.querySelectorAll('input[type="radio"]').forEach(function(r){
+  r.addEventListener('change',function(){
+    setTimeout(function(){
+      var total=0,done=0;
+      ['1','2','3','4','5','6','7','8'].forEach(function(n){
+        total++;
+        var ok = document.querySelector('.fb'+n+'-ok');
+        if(ok && window.getComputedStyle(ok).display!=='none') done++;
+      });
+      document.getElementById('prog-bar').style.width=Math.round((done/total)*100)+'%';
+      document.getElementById('prog-label').textContent=done+' / '+total+' checks complete';
+    },60);
+  });
+});
+</script>
+</body>
+</html>
